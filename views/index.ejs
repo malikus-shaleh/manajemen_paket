@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM Paket BBPMP Jateng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --bg-light: #F9F7F7;
+            --bg-soft: #DBE2EF;
+            --primary-blue: #3F72AF;
+            --dark-blue: #112D4E;
+        }
+        body { background-color: var(--bg-light); color: var(--dark-blue); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Navbar Styling */
+        .navbar-custom { background-color: #ffffff; box-shadow: 0 2px 10px rgba(17, 45, 78, 0.05); padding: 10px 20px; }
+        .brand-text { color: var(--dark-blue); font-size: 1.2rem; text-decoration: none; }
+        .hamburger-btn { border: none; background: transparent; font-size: 1.5rem; color: var(--dark-blue); margin-right: 15px; }
+        
+        /* Profile Dropdown Styling */
+        .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--bg-soft); }
+        .dropdown-menu-custom { border: none; box-shadow: 0 8px 24px rgba(17, 45, 78, 0.1); border-radius: 12px; padding: 10px; min-width: 250px;}
+        .dropdown-item-custom { border-radius: 8px; padding: 10px 15px; font-weight: 500; color: var(--dark-blue); }
+        .dropdown-item-custom:hover { background-color: var(--bg-soft); color: var(--primary-blue); }
+        .dropdown-header-custom { padding: 10px 15px; border-bottom: 1px solid var(--bg-light); margin-bottom: 5px; }
+        
+        /* Dashboard Cards */
+        .stat-card { background: white; border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(17, 45, 78, 0.05); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .card-main { background: white; border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(17, 45, 78, 0.05); }
+        
+        /* Table Styling */
+        .table-custom thead th { background-color: var(--bg-soft); color: var(--dark-blue); border-bottom: none; }
+        .table-custom tbody tr:hover { background-color: #f1f4f9; }
+
+        /* Styling Khusus Preview Gambar di Tabel */
+        .img-preview { 
+            width: 55px; 
+            height: 55px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            border: 1px solid var(--bg-soft);
+            transition: transform 0.2s; 
+        }
+        .img-preview:hover { 
+            transform: scale(1.1); /* Efek membesar sedikit saat di-hover */
+        }
+        
+        /* Offcanvas Sidebar */
+        .offcanvas-custom { background-color: var(--dark-blue); color: white; }
+        .offcanvas-custom .nav-link { color: var(--bg-soft); padding: 12px 20px; font-size: 1.1rem; border-radius: 8px; margin-bottom: 5px; }
+        .offcanvas-custom .nav-link:hover { background-color: var(--primary-blue); color: white; }
+        .btn-terima-paket { background-color: var(--primary-blue); color: white; border: none; width: 100%; text-align: left; padding: 12px 20px; border-radius: 8px; font-size: 1.1rem; margin-bottom: 15px; font-weight: bold;}
+        .btn-terima-paket:hover { background-color: #2b5585; color: white;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <button class="hamburger-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    ☰
+                </button>
+                <a href="/" class="brand-text">SIM Paket <span class="fw-bold">BBPMP Jateng</span></a>
+            </div>
+
+            <div class="dropdown">
+                <button class="btn border-0 dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                    <img src="https://ui-avatars.com/api/?name=<%= user.nama %>&background=DBE2EF&color=112D4E" alt="Profile" class="profile-img me-2">
+                    <div class="text-start d-none d-md-block me-2">
+                        <div class="fw-bold text-dark" style="font-size: 0.9rem; line-height: 1;"><%= user.nama %></div>
+                        <small class="text-muted" style="font-size: 0.75rem;">ID: <%= user.id_akun %></small>
+                    </div>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom">
+                    <li class="dropdown-header-custom d-md-none">
+                        <div class="fw-bold text-dark"><%= user.nama %></div>
+                        <small class="text-muted">ID: <%= user.id_akun %></small>
+                    </li>
+                    <li><a class="dropdown-item dropdown-item-custom" href="/profil">👤 Profil</a></li>
+                    <li><a class="dropdown-item dropdown-item-custom" href="/keamanan">🔒 Keamanan</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item dropdown-item-custom text-danger fw-bold" href="/logout">🚪 Keluar</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="offcanvas offcanvas-start offcanvas-custom" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h5 class="offcanvas-title fw-bold text-white">📦 Menu Navigasi</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <button class="btn-terima-paket shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTerimaPaket">
+                ➕ Terima Paket Baru
+            </button>
+            <nav class="nav flex-column">
+                <a class="nav-link" href="/">🏠 Dashboard Utama</a>
+                <a class="nav-link" href="/riwayat">📅 Riwayat Bulanan</a>
+                <% if (user && user.role === 'superadmin') { %>
+                    <a class="nav-link" href="/kelola-pengguna">👥 Kelola Satpam</a>
+                <% } %>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4 px-4">
+        
+        <div class="row mb-4">
+            <% 
+                let jmlPending = 0; let jmlSelesai = 0;
+                paket.forEach(p => { if (p.status === 'belum_diambil') jmlPending++; else jmlSelesai++; });
+            %>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card card p-3 border-start border-warning border-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Belum Diambil (Pending)</h6>
+                            <h2 class="mb-0 text-warning fw-bold"><%= jmlPending %></h2>
+                        </div>
+                        <h1 class="opacity-50 mb-0">⏳</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card card p-3 border-start border-success border-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Sudah Diambil (Selesai)</h6>
+                            <h2 class="mb-0 text-success fw-bold"><%= jmlSelesai %></h2>
+                        </div>
+                        <h1 class="opacity-50 mb-0">✅</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card card p-3 border-start border-primary border-4" style="border-color: var(--primary-blue) !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Data Tampil</h6>
+                            <h2 class="mb-0 fw-bold" style="color: var(--primary-blue);"><%= paket.length %></h2>
+                        </div>
+                        <h1 class="opacity-50 mb-0">📊</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-main p-4 mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0" style="color: var(--dark-blue);">Daftar Paket</h5>
+                <div class="d-flex w-50">
+                    <select id="filterSatpam" class="form-select form-select-sm me-2" style="border-radius: 8px;">
+                        <option value="">Semua Satpam</option>
+                        <% 
+                            let satpamUnik = [];
+                            paket.forEach(p => {
+                                if(p.satpam_penerima && !satpamUnik.includes(p.satpam_penerima)) satpamUnik.push(p.satpam_penerima);
+                            });
+                            satpamUnik.forEach(nama => {
+                        %>
+                            <option value="<%= nama %>"><%= nama %></option>
+                        <% }); %>
+                    </select>
+                    <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="🔍 Cari Resi / Nama..." style="border-radius: 8px;">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom align-middle" id="paketTable">
+                    <thead>
+                        <tr>
+                            <th>Resi / Marketplace</th>
+                            <th>Pemilik / HP</th>
+                            <th>Foto Masuk</th>
+                            <th>Waktu</th>
+                            <th>Status</th>
+                            <th>Bukti Ambil</th>
+                            <th>Aksi</th> 
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (paket.length > 0) { %>
+                            <% paket.forEach(function(item) { %>
+                                <tr>
+                                    <td>
+                                        <strong style="color: var(--dark-blue);"><%= item.no_resi %></strong><br>
+                                        <span class="badge" style="background-color: var(--bg-soft); color: var(--dark-blue);"><%= item.marketplace %></span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold"><%= item.nama_penerima %></span><br>
+                                        <small style="color: var(--primary-blue);"><%= item.no_hp %></small>
+                                    </td>
+                                    <td>
+                                        <% let imgMasuk = item.foto_masuk; if (imgMasuk && !imgMasuk.includes('arsip_paket')) imgMasuk = 'uploads/' + imgMasuk; %>
+                                        <% if(item.foto_masuk) { %>
+                                            <img src="/<%= imgMasuk %>" class="img-preview shadow-sm" onclick="viewImage(this.src)">
+                                        <% } else { %> - <% } %>
+                                    </td>
+                                    <td style="font-size: 0.85em;">
+                                        <span class="text-success fw-bold">Masuk: <%= new Date(item.tanggal_masuk).toLocaleString('id-ID') %></span><br>
+                                        <small class="text-muted">👤 <%= item.satpam_penerima || '-' %></small><br>
+                                        <% if(item.tanggal_keluar) { %>
+                                            <span class="text-danger fw-bold mt-1 d-inline-block">Keluar: <%= new Date(item.tanggal_keluar).toLocaleString('id-ID') %></span><br>
+                                            <small class="text-muted">👤 <%= item.satpam_penyerah || '-' %></small>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% if (item.status === 'belum_diambil') { %>
+                                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Pending</span>
+                                        <% } else { %>
+                                            <span class="badge bg-success px-3 py-2 rounded-pill mb-1">Selesai</span><br>
+                                            <% if(item.foto_masuk || item.foto_keluar) {
+                                                const sisaHari = 30 - Math.floor(Math.abs(new Date() - new Date(item.tanggal_keluar)) / (1000 * 60 * 60 * 24));
+                                                if (sisaHari > 0) { %>
+                                                    <small class="text-danger fw-bold" style="font-size: 0.75em;">⏳ Hapus dlm <%= sisaHari %> hr</small>
+                                                <% } else { %>
+                                                    <small class="text-danger fw-bold" style="font-size: 0.75em;">⏳ Menunggu hapus</small>
+                                            <% } } else { %>
+                                                <small class="text-muted" style="font-size: 0.75em;">🗑️ Ditiadakan</small>
+                                            <% } %>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <% let imgKeluar = item.foto_keluar; if (imgKeluar && !imgKeluar.includes('arsip_paket')) imgKeluar = 'uploads/' + imgKeluar; %>
+                                        <% if(item.foto_keluar) { %>
+                                            <img src="/<%= imgKeluar %>" class="img-preview shadow-sm" onclick="viewImage(this.src)">
+                                        <% } else { %> - <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <% if (item.status === 'belum_diambil') { %>
+                                                <button class="btn btn-sm text-white" style="background-color: var(--primary-blue);" onclick="modalAmbil('<%= item.id %>', '<%= item.no_resi %>')">✅ Ambil</button>
+                                            <% } %>
+                                            <% if (user && user.role === 'superadmin') { %>
+                                                <button class="btn btn-sm btn-warning" onclick="modalEdit('<%= item.id %>', '<%= item.no_resi %>', '<%= item.nama_penerima %>', '<%= item.no_hp %>', '<%= item.marketplace %>')">✏️ Edit</button>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data paket.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalTerimaPaket" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none;">
+                <div class="modal-header" style="background-color: var(--primary-blue); color: white; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title fw-bold">📦 Terima Paket Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="reader" style="display: none; margin-bottom: 15px;"></div>
+                    <form action="/tambah-paket" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="latitude" class="inputLat" value="">
+                        <input type="hidden" name="longitude" class="inputLng" value="">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color: var(--dark-blue);">Nomor Resi</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="no_resi" id="inputResi" required>
+                                <button class="btn btn-outline-secondary" type="button" id="btnScan">📷 Scan</button>
+                            </div>
+                        </div>
+                        <div class="mb-3 position-relative">
+                            <label class="form-label small fw-bold" style="color: var(--dark-blue);">Pemilik Paket</label>
+                            <input type="text" class="form-control" name="nama_penerima" id="inputNama" autocomplete="off" required>
+                            <ul class="list-group position-absolute w-100 shadow" id="sugestiNama" style="z-index: 1000; display: none; max-height: 200px; overflow-y: auto;"></ul>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color: var(--dark-blue);">No. HP (WhatsApp)</label>
+                            <input type="text" class="form-control" name="no_hp" id="inputHp" placeholder="08xxx" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" style="color: var(--dark-blue);">Ekspedisi / Marketplace</label>
+                            <select class="form-select" name="marketplace">
+                                <option value="JNE">JNE</option>
+                                <option value="J&T">J&T</option>
+                                <option value="Shopee">Shopee</option>
+                                <option value="Lazada">Lazada</option>
+                                <option value="TikTok">TikTok Shop</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold" style="color: var(--dark-blue);">Foto Paket Datang</label>
+                            <input type="file" class="form-control" name="foto_masuk" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn w-100 fw-bold" style="background-color: var(--primary-blue); color: white; padding: 12px; border-radius: 8px;">📥 Simpan Data Paket</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ambilModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none;">
+                <form id="formAmbil" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="latitude" class="inputLat" value="">
+                    <input type="hidden" name="longitude" class="inputLng" value="">        
+                    <div class="modal-header bg-success text-white" style="border-radius: 12px 12px 0 0;">
+                        <h5 class="modal-title fw-bold">✅ Konfirmasi Pengambilan</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <p class="mb-3">Resi: <strong id="modalResiText" style="color: var(--dark-blue);"></strong></p>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Upload Foto Bukti Penerimaan</label>
+                            <input type="file" class="form-control" name="foto_keluar" accept="image/*" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="submit" class="btn btn-success w-100 fw-bold" style="padding: 12px; border-radius: 8px;">Konfirmasi & Selesai</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <% if (user && user.role === 'superadmin') { %>
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none;">
+                <form id="formEdit" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="latitude" class="inputLat" value="">
+                    <input type="hidden" name="longitude" class="inputLng" value=""> 
+                    <div class="modal-header bg-warning text-dark" style="border-radius: 12px 12px 0 0;">
+                        <h5 class="modal-title fw-bold">✏️ Edit Data Paket</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-2"><label class="form-label small fw-bold">Nomor Resi</label><input type="text" class="form-control" name="no_resi" id="edit_no_resi" required></div>
+                        <div class="mb-2"><label class="form-label small fw-bold">Nama Penerima</label><input type="text" class="form-control" name="nama_penerima" id="edit_nama_penerima" required></div>
+                        <div class="mb-2"><label class="form-label small fw-bold">No. HP (WhatsApp)</label><input type="text" class="form-control" name="no_hp" id="edit_no_hp" required></div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Ekspedisi / Marketplace</label>
+                            <select class="form-select" name="marketplace" id="edit_marketplace">
+                                <option value="JNE">JNE</option><option value="J&T">J&T</option><option value="Shopee">Shopee</option><option value="Lazada">Lazada</option><option value="TikTok">TikTok Shop</option>
+                            </select>
+                        </div>
+                        <hr>
+                        <div class="mb-2"><label class="form-label small text-danger fw-bold">Ganti Foto Masuk (Opsional)</label><input type="file" class="form-control" name="foto_masuk" accept="image/*"></div>
+                        <div class="mb-2"><label class="form-label small text-danger fw-bold">Ganti Foto Keluar/Bukti (Opsional)</label><input type="file" class="form-control" name="foto_keluar" accept="image/*"></div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="submit" class="btn btn-warning w-100 fw-bold" style="padding: 12px; border-radius: 8px;">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* SCIPT BAWAAN TETAP SAMA (Modal Ambil, Edit, Filter, Autocomplete, GPS) */
+        function modalAmbil(id, resi) {
+            document.getElementById('modalResiText').innerText = resi;
+            document.getElementById('formAmbil').action = '/ambil-paket/' + id;
+            new bootstrap.Modal(document.getElementById('ambilModal')).show();
+        }
+
+        <% if (user && user.role === 'superadmin') { %>
+        function modalEdit(id, resi, nama, hp, marketplace) {
+            document.getElementById('edit_no_resi').value = resi;
+            document.getElementById('edit_nama_penerima').value = nama;
+            document.getElementById('edit_no_hp').value = hp;
+            document.getElementById('edit_marketplace').value = marketplace;
+            document.getElementById('formEdit').action = '/edit-paket/' + id;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+        <% } %>
+
+        function viewImage(src) { Swal.fire({ imageUrl: src, imageAlt: 'Foto Paket', showConfirmButton: false }); }
+
+        const searchInput = document.getElementById('searchInput');
+        const filterSatpam = document.getElementById('filterSatpam');
+        function jalankanFilter() {
+            let keyword = searchInput.value.toLowerCase();
+            let satpamDipilih = filterSatpam.value.toLowerCase();
+            let rows = document.querySelectorAll('#paketTable tbody tr');
+            rows.forEach(row => {
+                if(row.cells.length > 1) { 
+                    let teksSemua = row.innerText.toLowerCase();
+                    let teksKolomWaktu = row.cells[3].innerText.toLowerCase(); 
+                    let cocokPencarian = teksSemua.includes(keyword);
+                    let cocokSatpam = (satpamDipilih === "") || teksKolomWaktu.includes("👤 " + satpamDipilih);
+                    if (cocokPencarian && cocokSatpam) row.style.display = '';
+                    else row.style.display = 'none';
+                }
+            });
+        }
+        searchInput.addEventListener('keyup', jalankanFilter);
+        filterSatpam.addEventListener('change', jalankanFilter);
+
+        const inputNama = document.getElementById('inputNama');
+        const listSugesti = document.getElementById('sugestiNama');
+        const inputHp = document.getElementById('inputHp');
+
+        inputNama.addEventListener('input', async function() {
+            const keyword = this.value;
+            if(keyword.length < 2) { listSugesti.style.display = 'none'; return; }
+            try {
+                const response = await fetch(`/api/cari-penghuni?q=${keyword}`);
+                const data = await response.json();
+                listSugesti.innerHTML = '';
+                if(data.length > 0) {
+                    listSugesti.style.display = 'block';
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item list-group-item-action cursor-pointer py-1';
+                        li.innerHTML = `<strong>${item.nama}</strong> <br> <small class="text-muted">${item.no_hp}</small>`;
+                        li.onclick = () => { inputNama.value = item.nama; inputHp.value = item.no_hp; listSugesti.style.display = 'none'; };
+                        listSugesti.appendChild(li);
+                    });
+                } else { listSugesti.style.display = 'none'; }
+            } catch (error) { console.error("Error:", error); }
+        });
+        document.addEventListener('click', function(e) { if (e.target !== inputNama) listSugesti.style.display = 'none'; });
+
+        const btnScan = document.getElementById('btnScan');
+        const readerDiv = document.getElementById('reader');
+        const inputResi = document.getElementById('inputResi');
+        let html5QrcodeScanner = null;
+        btnScan.addEventListener('click', () => {
+            if (readerDiv.style.display === 'none') {
+                readerDiv.style.display = 'block';
+                html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+                html5QrcodeScanner.render((text) => {
+                    inputResi.value = text;
+                    html5QrcodeScanner.clear();
+                    readerDiv.style.display = 'none';
+                });
+            } else { html5QrcodeScanner.clear(); readerDiv.style.display = 'none'; }
+        });
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lats = document.querySelectorAll('.inputLat');
+                    const lngs = document.querySelectorAll('.inputLng');
+                    lats.forEach(el => el.value = position.coords.latitude);
+                    lngs.forEach(el => el.value = position.coords.longitude);
+                },
+                function(error) {
+                    const lats = document.querySelectorAll('.inputLat');
+                    const lngs = document.querySelectorAll('.inputLng');
+                    lats.forEach(el => el.value = "-6.954174"); 
+                    lngs.forEach(el => el.value = "110.458087");
+                }, { enableHighAccuracy: true }
+            );
+        }
+    </script>
+</body>
+</html>

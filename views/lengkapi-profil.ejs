@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lengkapi Profil | Sistem Paket</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="height: 100vh;">
+
+    <div class="card shadow-sm" style="width: 100%; max-width: 450px; padding: 20px;">
+        <div class="card-body">
+            <h4 class="card-title text-center mb-1">Lengkapi Data Diri</h4>
+            <p class="text-muted text-center mb-4 small">Satu langkah lagi sebelum akun Anda diproses.</p>
+            
+            <form action="/lengkapi-profil" method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Email (Dari Google)</label>
+                    <input type="text" class="form-control" value="<%= email %>" disabled>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Nama Asli Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_asli" class="form-control" value="<%= nama %>" required placeholder="Sesuai KTP / Nama Panggilan Jelas">
+                    <div class="form-text">Bisa diubah jika nama Google Anda tidak sesuai.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Nomor WhatsApp <span class="text-danger">*</span></label>
+                    <input type="number" name="no_hp" class="form-control" required placeholder="Contoh: 08123456789">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Simpan Profil & Lanjutkan</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
